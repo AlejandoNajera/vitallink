@@ -15,6 +15,7 @@
 secrets/
 *credentials*.json
 *secret*.json
+firmware/include/secrets.h
 
 # --- Python ---
 __pycache__/
