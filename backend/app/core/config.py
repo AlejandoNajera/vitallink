@@ -12,6 +12,11 @@ class Settings(BaseSettings):
 
     environment: str = "development"
     log_level: str = "INFO"
+    cors_allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_allowed_origins.split(",") if origin.strip()]
 
     database_url: str = (
         "postgresql+psycopg://vitallink:change_me_local_only@localhost:5432/vitallink_db"

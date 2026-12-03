@@ -53,6 +53,7 @@ pnpm-debug.log*
 dist/
 build/
 out/
+*.tsbuildinfo
 coverage/
 playwright-report/
 test-results/

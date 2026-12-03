@@ -11,6 +11,18 @@ def test_health_endpoint(client: TestClient) -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_cors_allows_vite_local_origin(client: TestClient) -> None:
+    response = client.options(
+        "/api/v1/alerts",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
 def test_post_telemetry_and_get_device_latest(
     client: TestClient,
     mock_notifier: MockTwilioWhatsAppNotifier,
