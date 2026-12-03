@@ -1,0 +1,46 @@
+name: Ops Weekly Audit (24/7)
+
+on:
+  schedule:
+    # Todos los lunes a las 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  weekly-audit:
+    name: Run VitalLink Weekly Ops Audit
+    runs-on: ubuntu-latest
+    env:
+      TWILIO_MOCK: "true"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install backend and frontend dependencies for audit
+        run: |
+          pip install -r backend/requirements.txt
+          npm --prefix frontend ci
+
+      - name: Run VitalLink ops_agents CLI
+        run: python -m ops_agents.cli run --generate-synthetic --output-dir reports
+
+      - name: Upload generated weekly audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitallink-weekly-audit-report
+          path: reports/auditoria_*.md
+          retention-days: 90
